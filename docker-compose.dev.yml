@@ -1,0 +1,24 @@
+# Development docker-compose - use this for local development
+# Run with: docker-compose -f docker-compose.dev.yml up --build
+
+version: '3.8'
+
+services:
+  maps-scraper-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: google-maps-scraper-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    volumes:
+      # Mount source code for hot reloading
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    shm_size: '2gb'
+    security_opt:
+      - seccomp:unconfined

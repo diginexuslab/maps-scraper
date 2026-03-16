@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  maps-scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: google-maps-scraper
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    restart: unless-stopped
+    # Increase shared memory for Chromium (required)
+    shm_size: '2gb'
+    # Security options for running Chromium in container
+    security_opt:
+      - seccomp:unconfined
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
